@@ -3,7 +3,8 @@ name: Host API
 # The plugin builds on @opencode/plugin, so a host release can break it while
 # this repository is unchanged. Dependabot opens a pull request eventually; this
 # tells us the morning it happens, and it is the only check that runs against the
-# version users are actually installing.
+# version users are actually installing. 2.6.0 removed the `./gui` entry point
+# this plugin uses, so the check stays inside the range package.json allows.
 on:
   schedule:
     # 04:17 UTC daily; off the hour so it does not queue with everything else.
@@ -26,9 +27,12 @@ jobs:
 
       - run: npm ci
 
-      - name: Install the newest published host
+      - name: Install the newest host allowed by package.json
+        id: host
         run: |
-          npm install --no-save --no-package-lock @opencode/plugin@latest
+          range=$(node -p "require('./package.json').dependencies['@opencode/plugin']")
+          echo "range=${range}" >> "$GITHUB_OUTPUT"
+          npm install --no-save --no-package-lock "@opencode/plugin@${range}"
           npm ls @opencode/plugin --depth=0 || true
 
       - run: npm run typecheck
@@ -41,7 +45,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          title="Nightly host check failed: @opencode/plugin@latest"
+          title="Nightly host check failed: supported @opencode/plugin"
           existing=$(gh issue list --state open \
             --search "\"${title}\" in:title" --json number --jq 'length')
           if [ "$existing" != "0" ]; then
@@ -49,16 +53,16 @@ jobs:
             exit 0
           fi
           body=$(cat <<EOF
-          The nightly check against the newest published \`@opencode/plugin\` failed.
+          The nightly check against the newest published \`@opencode/plugin\` in the supported range failed.
 
           - Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
-          - Host installed: \`@opencode/plugin@latest\`
+          - Host range: \`${{ steps.host.outputs.range }}\` (from package.json)
 
           This usually means a host release changed an API the plugin builds on.
           Reproduce locally:
 
           \`\`\`sh
-          npm install --no-save --no-package-lock @opencode/plugin@latest
+          npm install --no-save --no-package-lock "@opencode/plugin@${{ steps.host.outputs.range }}"
           npm run typecheck && npm test
           \`\`\`
 

@@ -36,6 +36,10 @@
   diffs; nightly jobs raise the fuzz budget and file an issue with the failing
   seed, or report a host release that broke the suite. Bug reports now use an
   issue form that requires the diagnostics block.
+- **Fixed: the host dependency allowed the 2.6.x line, which removed the GUI
+  SDK.** `@opencode/plugin` is pinned to `~2.5.1`, the last host that still
+  exports `@opencode/plugin/gui`, and the nightly host check now tests the
+  newest release inside the supported range instead of `@latest`.
 
 ## 0.5.2
 

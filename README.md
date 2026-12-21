@@ -13,7 +13,9 @@ never clobber what the agent just changed.
 Built on the `@opencode/plugin/gui` SDK, so it uses the app's own buttons, fields,
 tooltips, themes and Markdown renderer instead of its own widgets.
 
-Requires **OpenCode Desktop 2.2.5 or newer**.
+Requires **OpenCode Desktop 2.2.5 through 2.5.x**. OpenCode 2.6 moved desktop
+plugins to a new format and dropped the `@opencode/plugin/gui` entry point this
+panel builds on, so the host dependency is pinned below it.
 
 ### Why not the built-in preview?
 
@@ -148,10 +150,12 @@ Restart OpenCode Desktop, then open the panel with `Ctrl+Shift+E`
 | 0.1.x | 2.2.x | ^2.2.5 | Windows |
 | 0.2.x | 2.2.5+ | ^2.2.5 | Windows |
 
-Tested against OpenCode Desktop 2.2.6. Each release checks the app's plugin-API
-major against the dependency before publishing, so a host upgrade fails the
-build instead of breaking users. A nightly job also runs the suite against the
-newest published `@opencode/plugin`, which at the time of writing is 2.2.7.
+Tested against OpenCode Desktop 2.2.6. The dependency is pinned to
+`@opencode/plugin` 2.5.x because 2.6.0 removed `@opencode/plugin/gui`. Each
+release checks the app's plugin-API major against the dependency before
+publishing, so a host upgrade fails the build instead of breaking users. A
+nightly job also runs the suite against the newest published host inside that
+supported range.
 
 "Launched on" is the honest column: only Windows has been run with the plugin.
 Path handling is unit-tested against Windows, macOS and Linux fixtures, and CI
@@ -187,7 +191,8 @@ npm run verify:live  # asks the running desktop app what it actually loaded
 CI runs the suite on Windows, macOS and Linux, lints on Linux, and repeats the
 tests on the minimum supported Node. A nightly job runs 5,000 generated cases
 per property and opens an issue with the failing seed; another runs the suite
-against the newest published `@opencode/plugin` and does the same.
+against the newest published host inside the supported `@opencode/plugin` range
+and does the same.
 
 The package deliberately has **no `exports` map**. OpenCode resolves a plugin's
 parts by file name at the package root (`index.ts`, `gui-experimental.cjs`). A
